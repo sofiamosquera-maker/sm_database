@@ -1,0 +1,71 @@
+# Configuración de autenticación
+auth:
+  username: admin
+  password: pass123456
+  database: datosdb
+  postgresPassword: pass123456
+
+# Configuración de almacenamiento
+primary:
+  persistence:
+    enabled: true
+    storageClass: ""  # Usa el storageClass por defecto de OpenShift
+    size: 5Gi
+  
+  # Deshabilitar securityContext para OpenShift
+  podSecurityContext:
+    enabled: false
+    fsGroup: ""
+  
+  containerSecurityContext:
+    enabled: false
+    runAsUser: "auto"
+    runAsNonRoot: true
+
+# Scripts de inicialización
+  initdb:
+    scripts:
+      init-db.sql: |
+        CREATE TABLE IF NOT EXISTS datos (
+            id SERIAL PRIMARY KEY,
+            nombre VARCHAR(100) NOT NULL,
+            descripcion TEXT,
+            created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        );
+        
+        INSERT INTO datos (nombre, descripcion) VALUES 
+        ('Producto 1', 'Descripción del producto 1'),
+        ('Servicio A', 'Descripción del servicio A'),
+        ('Servicio B', 'Descripción del servicio B')
+        ON CONFLICT DO NOTHING;
+
+# Configuración para réplicas de lectura (opcional)
+readReplicas:
+  replicaCount: 0  # Cambia a 1 o más si necesitas HA
+  
+  podSecurityContext:
+    enabled: false
+    fsGroup: ""
+  
+  containerSecurityContext:
+    enabled: false
+    runAsUser: "auto"
+
+# Deshabilitar init containers que requieren permisos especiales
+volumePermissions:
+  enabled: false
+  securityContext:
+    runAsUser: "auto"
+
+# Configuración de recursos
+resources:
+  limits:
+    memory: 512Mi
+    cpu: 500m
+  requests:
+    memory: 256Mi
+    cpu: 100m
+
+# Métricas (opcional)
+metrics:
+  enabled: false
